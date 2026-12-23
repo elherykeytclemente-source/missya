@@ -1,0 +1,180 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Merry Christmas, I Miss You ♡</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+min-height:100vh;overflow:hidden;
+background:radial-gradient(circle at center,#252747,#080b19 75%);
+color:white;font-family:Georgia,serif
+}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.container{
+position:relative;z-index:2;min-height:100vh;
+display:flex;align-items:center;justify-content:center;
+flex-direction:column;text-align:center;padding:25px
+}
+.date{font:11px Arial;letter-spacing:5px;color:#b9b1e8;margin-bottom:30px}
+h1{font-size:clamp(30px,8vw,48px);font-weight:normal;text-shadow:0 0 15px #b5a4ff,0 0 35px #7666d5}
+.subtitle{color:#aaa8c9;font-size:13px;letter-spacing:2px;margin:18px 0 55px}
+#lyrics{font-size:clamp(19px,5vw,27px);color:#fff4ff;text-shadow:0 0 15px #bbaaff;min-height:75px;line-height:1.5;transition:opacity .5s}
+.controls{display:flex;gap:12px;margin-top:30px;flex-wrap:wrap;justify-content:center}
+button{padding:13px 22px;border:1px solid #9386cb;border-radius:30px;background:rgba(115,99,180,.2);color:white;font-size:11px;letter-spacing:1px;cursor:pointer}
+.volume{margin-top:25px;color:#b9b1e8;font:11px Arial}
+input{width:110px;accent-color:#b9a8ff;vertical-align:middle}
+.footer{position:fixed;bottom:25px;color:#8583a5;font:10px Arial;letter-spacing:3px;z-index:2}
+</style>
+</head>
+<body>
+
+<canvas id="sky"></canvas>
+
+<div class="container">
+<div class="date">DECEMBER 25 · A WINTER NIGHT</div>
+<h1>Merry Christmas ♡</h1>
+<div class="subtitle">somewhere, i'm still missing you.</div>
+<div id="lyrics">A little message for you...</div>
+
+<div class="controls">
+<button id="playBtn">▶ PLAY</button>
+<button id="replayBtn">↻ REPLAY</button>
+</div>
+
+<div class="volume">
+VOLUME <input type="range" id="volume" min="0" max="1" step="0.01" value="0.5">
+</div>
+</div>
+
+<div class="footer">MADE WITH LOVE ✦</div>
+
+<audio id="music" loop preload="none">
+<source src="music.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+const canvas=document.getElementById("sky");
+const ctx=canvas.getContext("2d");
+let width,height,particles=[];
+
+function resize(){
+width=canvas.width=window.innerWidth;
+height=canvas.height=window.innerHeight;
+}
+window.addEventListener("resize",resize);
+resize();
+
+const symbols=["❄","✦","🦋","·"];
+
+for(let i=0;i<100;i++){
+particles.push({
+x:Math.random()*width,
+y:Math.random()*height,
+size:Math.random()*12+3,
+speed:Math.random()*1.2+.3,
+symbol:symbols[Math.floor(Math.random()*symbols.length)]
+});
+}
+
+function animate(){
+ctx.clearRect(0,0,width,height);
+particles.forEach(p=>{
+ctx.globalAlpha=.3+Math.random()*.5;
+ctx.font=p.size+"px Arial";
+ctx.fillStyle="#dcd7ff";
+ctx.fillText(p.symbol,p.x,p.y);
+p.y+=p.speed;
+if(p.y>height+20){
+p.y=-20;
+p.x=Math.random()*width;
+}
+});
+ctx.globalAlpha=1;
+requestAnimationFrame(animate);
+}
+animate();
+
+const lyrics=[
+["You know it's true",70,2300],
+["Yeah i miss you",80,3200],
+["You know it's true",90,3100],
+["So, what if i call?",60,2700],
+["And you pick up the phone",60,2900],
+["And i use this holiday",60,1800],
+["To make my way to your ghost",80,3400],
+["Oh, what if you're lonely?",70,2900],
+["You know i am too",60,2800],
+["And i get the chance to say",50,2400],
+["Merry Christmas i miss you",80,3800],
+["I MISS YOU",90,2000]
+];
+
+const display=document.getElementById("lyrics");
+const music=document.getElementById("music");
+const playBtn=document.getElementById("playBtn");
+const replayBtn=document.getElementById("replayBtn");
+
+let playing=false;
+let runId=0;
+
+function sleep(ms){
+return new Promise(resolve=>setTimeout(resolve,ms));
+}
+
+async function playLyrics(){
+const currentRun=++runId;
+while(playing&&currentRun===runId){
+for(const [line,speed,delay] of lyrics){
+if(!playing||currentRun!==runId)return;
+display.style.opacity=1;
+display.textContent="";
+for(const char of line){
+if(!playing||currentRun!==runId)return;
+display.textContent+=char;
+await sleep(speed);
+}
+await sleep(delay);
+display.style.opacity=0;
+await sleep(500);
+}
+}
+}
+
+async function start(){
+playing=true;
+playBtn.textContent="Ⅱ PAUSE";
+try{await music.play();}
+catch(error){console.log("Upload music.mp3 first.");}
+playLyrics();
+}
+
+function pause(){
+playing=false;
+runId++;
+music.pause();
+playBtn.textContent="▶ PLAY";
+}
+
+playBtn.addEventListener("click",()=>{
+if(playing)pause();
+else start();
+});
+
+replayBtn.addEventListener("click",()=>{
+pause();
+display.textContent="Starting again...";
+music.currentTime=0;
+start();
+});
+
+document.getElementById("volume").addEventListener("input",e=>{
+music.volume=Number(e.target.value);
+});
+
+music.volume=.5;
+</script>
+</body>
+</html>
